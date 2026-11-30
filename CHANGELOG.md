@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/coquer/ip-utils/compare/v3.0.0...v3.1.0) (2026-11-30)
+
+
+### Features
+
+* patch and bug crushing ([02dbd55](https://github.com/coquer/ip-utils/commit/02dbd5570b36f9631e53a42e29ac3763185d449d))
+
 ## [3.0.0](https://www.github.com/coquer/ip-utils/compare/v2.0.3...v3.0.0) (2022-02-13)
 
 
