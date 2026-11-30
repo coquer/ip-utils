@@ -3,33 +3,39 @@ on:
   push:
     branches:
       - master
-      - feature/**
-      - bugfix/**
   pull_request:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
-  coding-guidelines:
-    runs-on: ubuntu-20.04
-
-    steps:
-      - uses: actions/checkout@v2
-      - name: PHPCS
-        uses: chekalsky/phpcs-action@v1
-
-  phpunit:
-    runs-on: ubuntu-20.04
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        php_version: [7.4, 8.0]
-
+        php: ['8.2', '8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v2
-      - uses: php-actions/composer@v5
-        with:
-          php_version: ${{ matrix.php_version }}
+      - name: Checkout code
+        uses: actions/checkout@v7
 
-      - uses: php-actions/phpunit@v3
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
-          php_version: ${{ matrix.php_version }}
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Coding standard
+        run: composer lint
+
+      - name: Unit tests
+        run: composer test
+
+      - name: Security audit
+        run: composer audit

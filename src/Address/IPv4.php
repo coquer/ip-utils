@@ -81,6 +81,7 @@ class IPv4 implements AddressInterface
 
     public function isLinkLocal(): bool
     {
-        return $this->matches(new Subnet('169.254.1.0/24'));
+        // RFC 3927: the whole 169.254.0.0/16 block is link-local.
+        return $this->matches(new Subnet('169.254.0.0/16'));
     }
 }

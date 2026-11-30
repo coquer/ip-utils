@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Expression;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Address\IPv4;
 use IpUtils\Address\IPv6;
 use IpUtils\Exception\InvalidExpressionException;
@@ -13,9 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SubnetTest extends TestCase
 {
-    /**
-     * @dataProvider  addressProvider
-     */
+    #[DataProvider('addressProvider')]
     public function testMatches($subnet, $address, $expected): void
     {
         $subnet = new Subnet($subnet);
@@ -24,7 +23,7 @@ final class SubnetTest extends TestCase
         $this->assertSame($expected, $subnet->matches($address));
     }
 
-    public function addressProvider(): array
+    public static function addressProvider(): array
     {
         return [
             ['1.0.0.0/1', new IPv4('1.0.0.0'), true],
@@ -45,20 +44,21 @@ final class SubnetTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  invalidProvider
-     */
+    #[DataProvider('invalidProvider')]
     public function testInvalidFormats($subnet): void
     {
         $this->expectException(InvalidExpressionException::class);
         new Subnet($subnet);
     }
 
-    public function invalidProvider(): array
+    public static function invalidProvider(): array
     {
         return [
             ['1.0.0.0/'],
             ['1.0.0.0/null'],
+            ['1.0.0.0/24abc'],
+            ['1.0.0.0/ 8'],
+            ['::1/64x'],
             ['1.0.0.0/0'],
             ['1.0.0.0/-2'],
             ['1.0.0.0/33'],
@@ -75,9 +75,7 @@ final class SubnetTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider       mixedProvider
-     */
+    #[DataProvider('mixedProvider')]
     public function testMixedVersions($subnet, $address): void
     {
         $this->expectException(LogicException::class);
@@ -85,7 +83,7 @@ final class SubnetTest extends TestCase
         $subnet->matches($address);
     }
 
-    public function mixedProvider(): array
+    public static function mixedProvider(): array
     {
         return [
             ['::/128', new IPv4('127.0.0.1')],

@@ -5,15 +5,26 @@ declare(strict_types=1);
 namespace IpUtils\Expression;
 
 use IpUtils\Address\AddressInterface;
+use IpUtils\Exception\InvalidExpressionException;
 use UnexpectedValueException;
 
 class Pattern implements ExpressionInterface
 {
     protected string $expression;
 
+    /**
+     * @throws \IpUtils\Exception\InvalidExpressionException
+     */
     public function __construct(string $expression)
     {
         $expression = strtolower(trim($expression));
+
+        // Only hex digits, separators and wildcards. Anything else would be
+        // ignored by hexdec() or end up unescaped inside the regex in matches().
+        if (! preg_match('/^[0-9a-f.:*]+$/', $expression)) {
+            throw new InvalidExpressionException('Invalid pattern "' . $expression . '" given.');
+        }
+
         $expression = preg_replace('/\*+/', '*', $expression);
 
         $this->expression = $expression;

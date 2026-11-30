@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Factory;
 use PHPUnit\Framework\TestCase;
 use IpUtils\Address\IPv4;
@@ -15,16 +16,14 @@ use UnexpectedValueException;
 
 final class FactoryTest extends TestCase
 {
-    /**
-     * @dataProvider  validAddressProvider
-     */
+    #[DataProvider('validAddressProvider')]
     public function testGetAddress($address, $expected): void
     {
         $address = Factory::getAddress($address);
         $this->assertInstanceOf($expected, $address);
     }
 
-    public function validAddressProvider(): array
+    public static function validAddressProvider(): array
     {
         $v4 = IPv4::class;
         $v6 = IPv6::class;
@@ -37,16 +36,14 @@ final class FactoryTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidAddressProvider
-     */
+    #[DataProvider('invalidAddressProvider')]
     public function testGetInvalidAddress(string $address): void
     {
         $this->expectException(UnexpectedValueException::class);
         Factory::getAddress($address);
     }
 
-    public function invalidAddressProvider(): array
+    public static function invalidAddressProvider(): array
     {
         return [
             ['0.0.0.300'],
@@ -55,16 +52,14 @@ final class FactoryTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  expressionProvider
-     */
+    #[DataProvider('expressionProvider')]
     public function testGetExpression($expr, $expected): void
     {
         $expr = Factory::getExpression($expr);
         $this->assertInstanceOf($expected, $expr);
     }
 
-    public function expressionProvider(): array
+    public static function expressionProvider(): array
     {
         $literal = Literal::class;
         $pattern = Pattern::class;
