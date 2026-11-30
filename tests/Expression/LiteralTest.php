@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Expression;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Address\IPv4;
 use IpUtils\Address\IPv6;
 use IpUtils\Expression\Literal;
@@ -11,9 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 final class LiteralTest extends TestCase
 {
-    /**
-     * @dataProvider  addressProvider
-     */
+    #[DataProvider('addressProvider')]
     public function testMatches($literal, $address, $expected)
     {
         $literal = new Literal($literal);
@@ -22,7 +21,7 @@ final class LiteralTest extends TestCase
         $this->assertEquals($expected, $literal->matches($address));
     }
 
-    public function addressProvider()
+    public static function addressProvider()
     {
         return [
             ['0.0.0.0', new IPv4('0.0.0.0'), true],

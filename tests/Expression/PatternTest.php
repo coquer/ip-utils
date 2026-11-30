@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Expression;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Address\IPv4;
 use IpUtils\Address\IPv6;
+use IpUtils\Exception\InvalidExpressionException;
 use IpUtils\Expression\Pattern;
 use PHPUnit\Framework\TestCase;
 
 final class PatternTest extends TestCase
 {
-    /**
-     * @dataProvider  addressProvider
-     */
+    #[DataProvider('addressProvider')]
     public function testMatches($pattern, $address, $expected)
     {
         $pattern = new Pattern($pattern);
@@ -22,7 +22,7 @@ final class PatternTest extends TestCase
         $this->assertSame($expected, $pattern->matches($address));
     }
 
-    public function addressProvider()
+    public static function addressProvider()
     {
         return [
             ['0.0.0.0', new IPv4('0.0.0.0'), true],
@@ -65,6 +65,23 @@ final class PatternTest extends TestCase
             ['2001:db8:85a3:0:0:8a2e:370*:7334', new IPv6('2001:db8:85a3::8a2e:370:7334'), false],
             ['2001:db8:*85a3:0:0:8a2e:370:7334', new IPv6('2001:db8:85a3::8a2e:370:7334'), false],
             ['2001:d*b8:85a3:0:0:8a2e:370:7334', new IPv6('2001:db8:85a3::8a2e:370:7334'), false],
+        ];
+    }
+
+    #[DataProvider('invalidProvider')]
+    public function testInvalidPatterns(string $pattern): void
+    {
+        $this->expectException(InvalidExpressionException::class);
+        new Pattern($pattern);
+    }
+
+    public static function invalidProvider(): array
+    {
+        return [
+            [''],
+            ['1x.0.0.1'],
+            ['10.0.(.*'],
+            ['10.0.0.1/8'],
         ];
     }
 }

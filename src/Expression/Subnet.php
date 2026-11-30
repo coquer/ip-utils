@@ -27,6 +27,11 @@ class Subnet implements ExpressionInterface
             throw new InvalidExpressionException('Netmasks may not use the IP address format ("127.0.0.1/255.0.0.0").');
         }
 
+        // (int) would silently turn "24abc" into 24 and "abc" into 0.
+        if (! ctype_digit($netmask)) {
+            throw new InvalidExpressionException('Netmask must be a whole number, "' . $netmask . '" given.');
+        }
+
         // check IP format first
 
         if (IPv4::isValid($lower)) {

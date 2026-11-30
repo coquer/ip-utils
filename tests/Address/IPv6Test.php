@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Address;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Address\IPv6;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 final class IPv6Test extends TestCase
 {
-    /**
-     * @dataProvider  addressProvider
-     */
+    #[DataProvider('addressProvider')]
     public function testIsValid($address, $expected)
     {
         $this->assertEquals($expected, IPv6::isValid($address));
@@ -30,7 +29,7 @@ final class IPv6Test extends TestCase
         }
     }
 
-    public function addressProvider()
+    public static function addressProvider()
     {
         return [
             ['::1', true],
@@ -66,16 +65,14 @@ final class IPv6Test extends TestCase
         $this->assertSame('::1', (string)$addr);
     }
 
-    /**
-     * @dataProvider  loopbackProvider
-     */
+    #[DataProvider('loopbackProvider')]
     public function testIsLoopback($address, $expected)
     {
         $address = new IPv6($address);
         $this->assertSame($expected, $address->isLoopback());
     }
 
-    public function loopbackProvider()
+    public static function loopbackProvider()
     {
         return [
             ['0:0:0:0:0:0:0:1', true],
@@ -85,16 +82,14 @@ final class IPv6Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  chunkProvider
-     */
+    #[DataProvider('chunkProvider')]
     public function testGetChunks($address, array $chunks)
     {
         $addr = new IPv6($address);
         $this->assertSame($chunks, $addr->getChunks());
     }
 
-    public function chunkProvider()
+    public static function chunkProvider()
     {
         return [
             ['::1', ['0', '0', '0', '0', '0', '0', '0', '1']],
@@ -102,16 +97,14 @@ final class IPv6Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  privateProvider
-     */
+    #[DataProvider('privateProvider')]
     public function testIsPrivate($address, $expected)
     {
         $addr = new IPv6($address);
         $this->assertSame($expected, $addr->isPrivate());
     }
 
-    public function privateProvider()
+    public static function privateProvider()
     {
         return [
             ['::1', false],

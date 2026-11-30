@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Address;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use IpUtils\Address\IPv4;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 final class IPv4Test extends TestCase
 {
-    /**
-     * @dataProvider  addressProvider
-     */
+    #[DataProvider('addressProvider')]
     public function testIsValid($address, $expected)
     {
         $this->assertEquals($expected, IPv4::isValid($address));
@@ -30,7 +29,7 @@ final class IPv4Test extends TestCase
         }
     }
 
-    public function addressProvider()
+    public static function addressProvider()
     {
         return [
             ['0.0.0.0', true],
@@ -65,16 +64,14 @@ final class IPv4Test extends TestCase
         $this->assertSame('127.0.0.1', (string)$addr);
     }
 
-    /**
-     * @dataProvider  loopbackProvider
-     */
+    #[DataProvider('loopbackProvider')]
     public function testIsLoopback($address, $expected)
     {
         $address = new IPv4($address);
         $this->assertSame($expected, $address->isLoopback());
     }
 
-    public function loopbackProvider()
+    public static function loopbackProvider()
     {
         return [
             ['127.0.0.1', true],
@@ -84,16 +81,14 @@ final class IPv4Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  chunkProvider
-     */
+    #[DataProvider('chunkProvider')]
     public function testGetChunks($address, array $chunks)
     {
         $addr = new IPv4($address);
         $this->assertSame($chunks, $addr->getChunks());
     }
 
-    public function chunkProvider()
+    public static function chunkProvider()
     {
         return [
             ['0.0.0.0', ['0', '0', '0', '0']],
@@ -101,16 +96,14 @@ final class IPv4Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  privateProvider
-     */
+    #[DataProvider('privateProvider')]
     public function testIsPrivate($address, $expected)
     {
         $addr = new IPv4($address);
         $this->assertSame($expected, $addr->isPrivate());
     }
 
-    public function privateProvider()
+    public static function privateProvider()
     {
         return [
             ['0.0.0.0', false],
@@ -129,16 +122,14 @@ final class IPv4Test extends TestCase
         $this->assertTrue(IPv4::getLoopback()->isLoopback());
     }
 
-    /**
-     * @dataProvider  multicastProvider
-     */
+    #[DataProvider('multicastProvider')]
     public function testIsMulticast($address, $expected)
     {
         $addr = new IPv4($address);
         $this->assertSame($expected, $addr->isMulticast());
     }
 
-    public function multicastProvider()
+    public static function multicastProvider()
     {
         return [
             ['224.0.0.1', true],
@@ -146,20 +137,21 @@ final class IPv4Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider  linkLocalProvider
-     */
+    #[DataProvider('linkLocalProvider')]
     public function testIsLinkLocal($address, $expected)
     {
         $addr = new IPv4($address);
         $this->assertSame($expected, $addr->isLinkLocal());
     }
 
-    public function linkLocalProvider()
+    public static function linkLocalProvider()
     {
         return [
             ['169.254.1.1', true],
             ['169.255.1.1', false],
+            ['169.254.0.1', true],
+            ['169.254.255.254', true],
+            ['169.253.255.255', false],
         ];
     }
 }
